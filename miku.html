@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sreetama Paul's Birthday Countdown</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Roboto:wght@300;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* --- General Reset & Background --- */
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            font-family: 'Roboto', sans-serif;
+            color: #fff;
+            text-align: center;
+            overflow: hidden; /* Important for clean look */
+        }
+
+        /* --- Header Text --- */
+        .title {
+            font-family: 'Pacifico', cursive;
+            font-size: 5rem;
+            margin-bottom: 5px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .subtitle {
+            font-weight: 300;
+            font-size: 1.5rem;
+            margin-top: 0;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+
+        /* --- Countdown Display --- */
+        #timer-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .time-box {
+            background: rgba(255, 255, 255, 0.9);
+            color: #f5576c;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            min-width: 100px;
+            animation: bounce 4s infinite ease-in-out;
+        }
+
+        .value {
+            display: block;
+            font-size: 3.5rem;
+            font-weight: 700;
+        }
+
+        .label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        /* --- Celebration Mode --- */
+        #celebration-message {
+            display: none; /* Hidden by default */
+            animation: fadeIn 2s ease-out;
+        }
+
+        .birthday-wish {
+            font-size: 1.3rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            max-width: 500px;
+        }
+
+        /* --- Music Button --- */
+        #music-control {
+            margin-top: 40px;
+            z-index: 10;
+        }
+
+        .btn {
+            background: #fff;
+            color: #f5576c;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+            font-weight: 700;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* --- Animations --- */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- Media Queries --- */
+        @media (max-width: 768px) {
+            .title { font-size: 3.5rem; }
+            .subtitle { font-size: 1.1rem; letter-spacing: 3px; }
+            .time-box { padding: 15px 20px; min-width: 80px; }
+            .value { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="countdown-wrapper">
+        <h1 class="title">Sreetama Paul</h1>
+        <h2 class="subtitle">Birthday Countdown</h2>
+
+        <div id="timer-container">
+            <div class="time-box">
+                <span class="value" id="days">00</span>
+                <label class="label">Days</label>
+            </div>
+            <div class="time-box">
+                <span class="value" id="hours">00</span>
+                <label class="label">Hours</label>
+            </div>
+            <div class="time-box">
+                <span class="value" id="minutes">00</span>
+                <label class="label">Mins</label>
+            </div>
+            <div class="time-box">
+                <span class="value" id="seconds">00</span>
+                <label class="label">Secs</label>
+            </div>
+        </div>
+    </div>
+
+    <div id="celebration-message">
+        <h1 class="title">Happy Birthday! 🎉</h1>
+        <h2 class="subtitle">Sreetama Paul</h2>
+        <p class="birthday-wish">
+            May your day be filled with wonderful surprises and endless joy! Let the party begin!
+        </p>
+    </div>
+
+    <div id="music-control">
+        <button class="btn" id="music-btn" onclick="toggleMusic()">🎵 Play Celebration Music</button>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        // JAVASCRIPT LOGIC
+
+        // 1. Set the Target Date: January 22, 2026
+        const birthdayDate = new Date("Jan 22, 2026 00:00:00").getTime();
+
+        // 2. Element References
+        const music = document.getElementById("bg-music");
+        const musicBtn = document.getElementById("music-btn");
+        const countdownWrapper = document.getElementById("countdown-wrapper");
+        const celebrationMessage = document.getElementById("celebration-message");
+        
+        // 3. Music Control Function
+        function toggleMusic() {
+            if (music.paused) {
+                music.play().catch(e => console.log("Music failed to auto-play:", e));
+                musicBtn.innerHTML = "⏸ Pause Music";
+            } else {
+                music.pause();
+                musicBtn.innerHTML = "🎵 Play Celebration Music";
+            }
+        }
+
+        // 4. Main Countdown Logic (Runs every second)
+        const timer = setInterval(function() {
+            const now = new Date().getTime();
+            const distance = birthdayDate - now;
+
+            // Check if birthday has passed
+            if (distance < 0) {
+                clearInterval(timer);
+                activateBirthdayMode();
+                return; // Stop execution
+            }
+
+            // Calculate time units
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Update HTML with new time, adding leading zeros
+            document.getElementById("days").innerText = String(days).padStart(2, '0');
+            document.getElementById("hours").innerText = String(hours).padStart(2, '0');
+            document.getElementById("minutes").innerText = String(minutes).padStart(2, '0');
+            document.getElementById("seconds").innerText = String(seconds).padStart(2, '0');
+
+        }, 1000);
+
+        // 5. Birthday Mode Activation Function
+        function activateBirthdayMode() {
+            countdownWrapper.style.display = "none";
+            celebrationMessage.style.display = "block";
+            
+            // Start the massive confetti blast for 10 seconds
+            const duration = 10 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                // Continuous, random confetti spread
+                confetti({
+                    particleCount: 2,
+                    angle: 60,
+                    spread: 80,
+                    origin: { x: 0, y: Math.random() - 0.2 },
+                    colors: ['#f5576c', '#f093fb', '#fff', '#ffd700']
+                });
+                confetti({
+                    particleCount: 2,
+                    angle: 120,
+                    spread: 80,
+                    origin: { x: 1, y: Math.random() - 0.2 },
+                    colors: ['#f5576c', '#f093fb', '#fff', '#ffd700']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // To see the celebration mode right now, uncomment and run the line below.
+        // activateBirthdayMode();
+    </script>
+</body>
+</html>
